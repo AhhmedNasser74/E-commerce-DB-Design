@@ -2,8 +2,7 @@
 
 - we will begin with the following tables at the initial stage of the project:
 
-![initial tables]<img width="915" height="219" alt="Tables" src="https://github.com/user-attachments/assets/88c8eb7d-2b5d-4c64-b89c-1113d453b683" />
-)
+<img width="915" height="219" alt="Tables" src="https://github.com/user-attachments/assets/88c8eb7d-2b5d-4c64-b89c-1113d453b683" />
 
 ## Database Script
 
@@ -77,8 +76,7 @@ unit_price Decimal (10,2) NOT NULL
 
 ## ERD diagram
 
-![ERD diagram](<img width="1054" height="524" alt="ERD" src="https://github.com/user-attachments/assets/831f552e-0ea9-48e7-9840-bd90a968700e" />
-
+<img width="1054" height="524" alt="ERD" src="https://github.com/user-attachments/assets/831f552e-0ea9-48e7-9840-bd90a968700e" />
 
 ## Sample Queries
 
@@ -86,12 +84,11 @@ unit_price Decimal (10,2) NOT NULL
 
 - generate a daily report of the total revenue for a specific date
 
-```sql
-## Daily Revenue Report – SQL Query Comparison
+### SQL Query Comparison
 
 The goal is to calculate the total revenue generated on a specific date using Microsoft SQL Server.
 
-### 1. Approach One: Exact Date Comparison (`=`)
+#### 1. Approach One: Exact Date Comparison (`=`)
 
 ```sql
 SELECT
@@ -124,7 +121,7 @@ Therefore, orders placed at other times during the same day will not be included
 
 ---
 
-### 2. Approach Two: Date Range Comparison (`>=` and `<`)
+#### 2. Approach Two: Date Range Comparison (`>=` and `<`)
 
 ```sql
 DECLARE @ReportDate DATE = '2023-10-11';
@@ -157,7 +154,7 @@ This ensures that all orders placed on October 11 are included, regardless of th
 
 ---
 
-### 3. Comparison Between Both Approaches
+#### 3. Comparison Between Both Approaches
 
 | Criteria | Approach 1: Exact Date (`=`) | Approach 2: Date Range |
 |---|---|---|
@@ -171,7 +168,7 @@ This ensures that all orders placed on October 11 are included, regardless of th
 
 ---
 
-### 4. Is GROUP BY Necessary in the Second Approach?
+#### 4. Is GROUP BY Necessary in the Second Approach?
 
 **No.** Since the `WHERE` clause already filters records for a single specific date, all matching records belong to the same date group.
 
@@ -194,7 +191,7 @@ This version produces the same intended result without requiring `GROUP BY`.
 
 ---
 
-### 5. When Should We Use GROUP BY?
+#### 5. When Should We Use GROUP BY?
 
 `GROUP BY` is useful when we need separate aggregate results for multiple groups.
 
@@ -208,7 +205,7 @@ This version produces the same intended result without requiring `GROUP BY`.
 
 ---
 
-### 6. Performance Consideration
+#### 6. Performance Consideration
 
 The second approach uses:
 
@@ -223,7 +220,7 @@ It allows SQL Server to potentially use an index on `order_date` more efficientl
 
 ---
 
-### 7. Conclusion and Recommendation
+#### 7. Conclusion and Recommendation
 
 For generating a daily revenue report for a specific date in Microsoft SQL Server, the **Date Range Approach** is recommended.
 
@@ -235,6 +232,8 @@ For generating a daily revenue report for a specific date in Microsoft SQL Serve
 - `GROUP BY` is essential when calculating separate totals for multiple dates, customers, products, or other categories.
 
 **Recommended Approach:** Use the Date Range query without `GROUP BY` for a single-date revenue report.
+
+```sql
 SELECT SUM(total_amount) as total_revenue
 FROM Orders
 WHERE order_date = :date  -- we may use a range query
