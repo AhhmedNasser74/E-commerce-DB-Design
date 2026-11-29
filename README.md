@@ -239,22 +239,23 @@ FROM Orders
 WHERE order_date = :date  -- we may use a range query
 ```
 
-> we may need to truncate the time if needed and use a range query instead of `TRUNC(order_date) = :date` (performace killer)
-
 ---
 
 - generate a monthly report of the top-selling products in a given month
 
 ```sql
-SELECT Product.name as top_selling_product
-FROM Order_details JOIN Product
-  ON Order_details.product_id = Product.product_id
-JOIN Orders
-  ON Order_details.order_id = Orders.order_id
-WHERE EXTRACT(MONTH FROM Orders.order_date) = :month
-GROUP BY Product.product_id
-ORDER BY SUM(Order_details.quantity) DESC
-LIMIT :limit
+SELECT
+    FORMAT(O.order_date, 'yyyy-MM') AS [Month],
+    OD.product_id,
+    P.product_name,
+    SUM(OD.quantity) AS TotalQuantity
+FROM OrderDetails OD JOIN [Order] O
+ON O.order_id = OD.order_id
+JOIN Product P
+ON P.product_id = OD.product_id
+WHERE O.order_date >= '2023-10-01' AND O.order_date < '2023-11-01'
+GROUP BY FORMAT(O.order_date, 'yyyy-MM'), OD.product_id, P.product_name
+ORDER BY TotalQuantity DESC;
 ```
 
 ---
@@ -264,14 +265,17 @@ LIMIT :limit
 - Include customer names and their total order amounts.
 
 ```sql
-SELECT c.first_name, c.last_name, SUM(o.total_amount) as total_orders_amount
-FROM Customer c JOIN Orders o
-ON c.customer_id = o.customer_id
--- WHERE o.order_date > NOW() - INTERVAL '1 month'
-WHERE o.order_date 
-  BETWEEN DATE_TRUNC('month', CURRENT_TIMESTAMP - INTERVAL '1 month') AND DATE_TRUNC('month', CURRENT_TIMESTAMP) -- OR this `where` based on query logic
-GROUP BY c.customer_id
-HAVING SUM(o.total_amount) > 500
+DECLARE @StartDate DATE = DATEADD(MONTH, -1, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1));
+DECLARE @EndDate DATE = DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+
+SELECT
+    CONCAT(C.first_name, ' ', C.last_name) AS CustomerName,
+    SUM(O.total_amount) AS TotalOrderAmount
+FROM Customers AS C JOIN Orders AS O
+ON C.customer_id = O.customer_id
+WHERE O.order_date >= @StartDate AND O.order_date < @EndDate
+GROUP BY C.customer_id, C.first_name, C.last_name
+HAVING SUM(O.total_amount) > 500;
 ```
 
 ---
@@ -302,16 +306,24 @@ List<Product> suggestPopularProducts(Long vendorId, Long categoryId, Long produc
 ```
 
 ```sql
-SELECT p.product_id, p.name
-FROM Product p JOIN Order_details od ON p.product_id = od.product_id
-    JOIN Orders o ON od.order_id = o.order_id
+
+DECLARE @vendor_id INT = 1;
+DECLARE @category_id INT = 2;
+DECLARE @product_id INT = 10;
+
+SELECT p.product_id,p.name
+FROM Product p JOIN Order_details od
+ON p.product_id = od.product_id
+JOIN Orders o
+ON od.order_id = o.order_id
 WHERE
-    p.vendor_id = :vendor_id                    -- same author
-    AND p.category_id = :category_id            -- same category
-    AND p.product_id != :product_id             -- exclude the Purchsed product
-GROUP BY p.product_id, p.name
-HAVING COUNT(od.order_id) >= 1000               -- popular products criteria (sold at least a 1000 times)
-ORDER BY COUNT(od.order_id) DESC
+    p.vendor_id = @vendor_id                     -- same author
+    AND p.category_id = @category_id             -- same category
+    AND p.product_id <> @product_id              -- exclude the Purchsed product
+GROUP BY p.product_id,p.name                     
+HAVING COUNT(od.order_id) >= 1000                -- popular products criteria (sold at least a 1000 times)
+ORDER BY COUNT(od.order_id) DESC;
+
 ```
 
 ## Questions
