@@ -77,7 +77,8 @@ unit_price Decimal (10,2) NOT NULL
 
 ## ERD diagram
 
-![ERD diagram](./images/ERD-diagram.png)
+![ERD diagram](./images/<img width="915" height="219" alt="Tables" src="https://github.com/user-attachments/assets/03c2d9e6-7af8-4c1f-b842-7bdfce83e8d4" />
+)
 
 ## Sample Queries
 
