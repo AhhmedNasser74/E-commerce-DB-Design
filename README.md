@@ -2,7 +2,8 @@
 
 - we will begin with the following tables at the initial stage of the project:
 
-![initial tables](./images/intial-tables.png)
+![initial tables]<img width="915" height="219" alt="Tables" src="https://github.com/user-attachments/assets/88c8eb7d-2b5d-4c64-b89c-1113d453b683" />
+)
 
 ## Database Script
 
