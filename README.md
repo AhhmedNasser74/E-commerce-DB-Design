@@ -337,5 +337,67 @@ ORDER BY COUNT(od.order_id) DESC;
 
 - for `Orders`, we can place the customer name in it
   - pros: faster queries, less joins if we want to know the customer name
+
+  ## Locking Data in SQL Server
+
+In **Microsoft SQL Server**, you can use `BEGIN TRANSACTION` with locking hints to prevent other transactions from updating the target data until your transaction finishes.
+
+### 1. Lock the `Quantity` field for `ProductID = 211`
+
+SQL Server does not support locking an individual column (field) independently. Locks are applied to resources such as keys, rows, pages, or tables.
+
+The closest practical solution is to lock the row containing that field:
+
+```sql
+-- In the Product table
+-- Write a transaction query to lock the field quantity with product id = 211 from being updated
+
+BEGIN TRANSACTION;
+
+SELECT Quantity
+FROM dbo.Products WITH (UPDLOCK, HOLDLOCK)
+WHERE ProductID = 211;
+
+-- Perform your operations here
+
+COMMIT TRANSACTION;
+```
+
+- `UPDLOCK`: requests an **Update Lock** when reading the row.
+- `HOLDLOCK`: holds the lock until the transaction ends.
+
+> **Important:** This protects the **row**, not just the `Quantity` column. Other transactions cannot update that row while the lock is held.
+
+### 2. Lock the entire row with `ProductID = 211`
+
+```sql
+-- In the Product table
+-- Write a transaction query to lock row with product id = 211 from being updated
+
+BEGIN TRANSACTION;
+
+SELECT *
+FROM dbo.Products WITH (XLOCK, HOLDLOCK)
+WHERE ProductID = 211;
+
+-- Perform your operations here
+
+COMMIT TRANSACTION;
+```
+
+- `XLOCK`: requests an **Exclusive Lock**.
+- `HOLDLOCK`: keeps the lock until the transaction ends.
+
+This prevents other transactions from reading or modifying the locked resource in ways that are incompatible with the Exclusive Lock.
+
+### Comparison
+
+| Lock Hint  | Lock Type                   | Purpose                                              |
+|------------|-----------------------------|------------------------------------------------------|
+| `UPDLOCK`  | Update Lock                 | Protect the row while preparing to update `Quantity` |
+| `XLOCK`    | Exclusive Lock              | Exclusively lock the row                             |
+| `HOLDLOCK` | Serializable-style behavior | Hold the lock until the transaction ends             |
+
+> **Important:** These examples assume `ProductID` identifies a single row, typically through a Primary Key or Unique Index. SQL Server's actual lock granularity can vary depending on the execution plan and lock escalation.
   - cons: more storage, maintainability (if the customer changed his name, this will lead to a lot of updates)
   - can name updates lead to write amplification?
